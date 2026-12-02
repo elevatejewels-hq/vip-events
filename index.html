@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -150,9 +150,165 @@
     input[type="number"]::-webkit-outer-spin-button {
       opacity: 0.5;
     }
+
+    /* ---------- Welcome opening (ballroom photo, curtain reveal) ---------- */
+    .welcome-opening {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      overflow: hidden;
+      cursor: pointer;
+      background: #17101F;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* The photo is split into two halves that part like curtains.
+       Each panel shows its half of the full image via background-size 200%. */
+    .welcome-panel {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.5%;
+      background-image: url('welcome-ballroom.jpg');
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+      will-change: transform;
+    }
+    .welcome-panel-left {
+      left: 0;
+      background-position: left center;
+      box-shadow: inset -36px 0 60px -30px rgba(10, 6, 18, 0.55);
+    }
+    .welcome-panel-right {
+      right: 0;
+      background-position: right center;
+      box-shadow: inset 36px 0 60px -30px rgba(10, 6, 18, 0.55);
+    }
+    .welcome-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(16, 10, 26, 0.42) 0%, rgba(16, 10, 26, 0.06) 38%, rgba(16, 10, 26, 0.10) 62%, rgba(16, 10, 26, 0.48) 100%);
+      pointer-events: none;
+    }
+    .welcome-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+    .welcome-title {
+      font-family: 'Playfair Display', 'Didot', 'Bodoni MT', Georgia, serif;
+      font-weight: 500;
+      font-size: clamp(52px, 11vw, 108px);
+      line-height: 1.05;
+      letter-spacing: 0.015em;
+      color: #C5A059; /* fallback if background-clip:text is unsupported */
+      background: linear-gradient(175deg, #F7E7BC 0%, #E9CD8F 45%, #C5A059 80%, #E4C778 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 22px rgba(0, 0, 0, 0.45));
+      animation: welcomeRise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .welcome-brand {
+      margin-top: 16px;
+      font-size: clamp(11px, 2.4vw, 14px);
+      font-weight: 600;
+      letter-spacing: 0.55em;
+      text-indent: 0.55em; /* balances the trailing letter-spacing */
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+      animation: welcomeRise 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+    }
+    .welcome-rule {
+      width: 64px;
+      height: 1px;
+      margin-top: 22px;
+      background: linear-gradient(to right, transparent, rgba(233, 205, 143, 0.9), transparent);
+      animation: welcomeRise 1.1s ease 0.3s both;
+    }
+    .welcome-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: max(30px, env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      text-indent: 0.32em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      animation: welcomeHintIn 0.9s ease 0.9s forwards, welcomeHintPulse 2.6s ease-in-out 1.9s infinite;
+    }
+    @keyframes welcomeRise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes welcomeHintIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes welcomeHintPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    /* Curtain parting — gentle gather, then away */
+    .welcome-opening.is-opening .welcome-panel-left {
+      animation: welcomePartLeft 1.05s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+    }
+    .welcome-opening.is-opening .welcome-panel-right {
+      animation: welcomePartRight 1.05s cubic-bezier(0.7, 0, 0.25, 1) forwards;
+    }
+    .welcome-opening.is-opening-fast .welcome-panel-left,
+    .welcome-opening.is-opening-fast .welcome-panel-right {
+      animation-duration: 0.6s;
+    }
+    .welcome-opening.is-opening .welcome-content,
+    .welcome-opening.is-opening .welcome-shade,
+    .welcome-opening.is-opening .welcome-hint {
+      animation: welcomeFadeScale 0.55s ease forwards;
+    }
+    @keyframes welcomePartLeft {
+      0% { transform: translateX(0); }
+      55% { transform: translateX(-68%); }
+      100% { transform: translateX(-104%); }
+    }
+    @keyframes welcomePartRight {
+      0% { transform: translateX(0); }
+      55% { transform: translateX(68%); }
+      100% { transform: translateX(104%); }
+    }
+    @keyframes welcomeFadeScale {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(1.05); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .welcome-title, .welcome-brand, .welcome-rule { animation: none; }
+      .welcome-hint { animation: none; opacity: 0.9; }
+    }
   </style>
 </head>
 <body class="bg-appleOffWhite text-appleDark antialiased selection:bg-appleDark selection:text-white">
+  <!-- Welcome opening — ballroom photo + Welcome, parts like curtains. Once per session. -->
+  <div id="welcomeOpening" class="welcome-opening" role="button" aria-label="Welcome to VIP Events — tap to enter" title="Tap to enter">
+    <div class="welcome-panel welcome-panel-left" aria-hidden="true"></div>
+    <div class="welcome-panel welcome-panel-right" aria-hidden="true"></div>
+    <div class="welcome-shade" aria-hidden="true"></div>
+    <div class="welcome-content">
+      <div class="welcome-title">Welcome</div>
+      <div class="welcome-brand">VIP EVENTS</div>
+      <div class="welcome-rule" aria-hidden="true"></div>
+    </div>
+    <div class="welcome-hint" aria-hidden="true">Tap to enter</div>
+  </div>
 
   <!-- Sticky Apple-style Top Navigation Bar -->
   <header class="glass-nav sticky top-0 z-40 w-full">
@@ -1820,6 +1976,56 @@
 
     renderPricing();
     navigateToView('home');
+
+    /* ---------- Welcome opening ---------- */
+    /* Full-screen ballroom welcome: the photo + "Welcome" hold ~2s, then the
+       two halves of the photo part like curtains and reveal the site.
+       Tap/click = enter immediately (same parting, faster). Once per session. */
+    (function initWelcomeOpening() {
+      var overlay = document.getElementById('welcomeOpening');
+      if (!overlay) { return; }
+
+      var HOLD_MS = 2000;      /* photo + Welcome hold before the curtains part */
+      var PART_MS = 1050;      /* curtain-parting duration (matches the CSS) */
+      var PART_FAST_MS = 600;  /* faster parting when the visitor taps to enter */
+
+      function removeOverlay() {
+        document.documentElement.style.overflow = '';
+        document.body.style.overflow = '';
+        if (overlay && overlay.parentNode) { overlay.parentNode.removeChild(overlay); }
+        overlay = null;
+      }
+
+      var alreadySeen = false;
+      try { alreadySeen = window.sessionStorage.getItem('vipWelcomeSeen') === '1'; } catch (e) { alreadySeen = false; }
+      if (alreadySeen) { removeOverlay(); return; }
+      try { window.sessionStorage.setItem('vipWelcomeSeen', '1'); } catch (e) { /* storage unavailable — opening may show again next visit */ }
+
+      /* The page behind stays perfectly still while the welcome shows */
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+
+      var reducedMotion = false;
+      try { reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reducedMotion = false; }
+
+      var opening = false;
+      function openCurtains(fast) {
+        if (opening || !overlay) { return; }
+        opening = true;
+        if (reducedMotion) {
+          overlay.style.transition = 'opacity 0.25s ease';
+          overlay.style.opacity = '0';
+          setTimeout(removeOverlay, 280);
+          return;
+        }
+        if (fast) { overlay.classList.add('is-opening-fast'); }
+        overlay.classList.add('is-opening');
+        setTimeout(removeOverlay, (fast ? PART_FAST_MS : PART_MS) + 80);
+      }
+
+      overlay.addEventListener('click', function () { openCurtains(true); });
+      setTimeout(function () { openCurtains(false); }, HOLD_MS);
+    })();
   </script>
 </body>
 </html>
